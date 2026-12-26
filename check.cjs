@@ -6,7 +6,9 @@ for(const path of fs.readdirSync('dist',{recursive:true}).filter(x=>x.endsWith('
  if(/^\/projects\/[^/]+\/$/.test(pathname)){
   assert(dom.body.innerHTML.includes('Project overview'),pathname)
   assert.equal((dom.body.innerHTML.match(/<li>/g)||[]).length,3,pathname)
-  if(dom.body.innerHTML.includes('screenpair'))assert.equal((dom.body.innerHTML.match(/src="\/screens\//g)||[]).length,2)
+  assert(dom.body.innerHTML.includes('<figure>'))
+  if(dom.body.innerHTML.includes('>Live demo</a>'))assert(dom.body.innerHTML.includes('-live.webp'))
+  assert(!dom.body.innerHTML.includes('screenpair'))
  }
  assert(/<h1(?: |>)/.test(dom.body.innerHTML))
  for(let [,href] of dom.body.innerHTML.matchAll(/(?:href|src)="(\/[^"]*)"/g))assert(fs.existsSync('dist'+href.split('?')[0]),href)
