@@ -5,6 +5,10 @@ db.execute('create table if not exists entries(slug text primary key, section te
 db.row_factory=sqlite3.Row
 rows=[dict(x) for x in db.execute('select * from entries')]
 projects={r['slug']:dict(r) for r in db.execute('select * from project_info')}
+for r in db.execute('select * from details'):
+ item=projects[r['slug']]
+ item.update(dict(r))
+ for field in ('features','screens'):item[field]=json.loads(item[field])
 for x in rows:
  if x['section']=='projects':x.update(projects[x['slug']])
 print(len(rows))

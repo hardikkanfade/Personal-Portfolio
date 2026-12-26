@@ -31,3 +31,5 @@ figcaption,.runtime{font-size:15px;color:#aaa6bb;line-height:1.6;margin-top:10px
 .chips span{color:#d6caff;border:1px solid #443565;background:#211a36;font-size:15px;padding:7px 11px;border-radius:7px}
 .card .chips span{font-size:14px;padding:5px 8px}.card .chips{margin-bottom:0}
 article .actions{flex-wrap:wrap}
+
+.study,.concept{margin:38px 0}.study ul{padding:0;list-style:none;counter-reset:feat}.study li{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #ffffff20;padding:16px 0;line-height:1.55;color:#e3def3}.study li:before{counter-increment:feat;content:'0' counter(feat);font:600 14px monospace;color:#bb9cff}.screenpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}.screenpair a{display:block;color:#dbcbff;font-size:15px}.screenpair img{display:block;width:100%;height:auto;aspect-ratio:1360/820;border-radius:12px;margin:0 0 12px}.screenpair a:hover img,.screenpair a:focus-visible img{outline:2px solid #bca3ff}@media(max-width:720px){.screenpair{grid-template-columns:1fr}}

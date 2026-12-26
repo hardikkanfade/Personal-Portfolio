@@ -3,6 +3,11 @@ const src=['data','app'].map(x=>fs.readFileSync('dist/'+x+'.js','utf8')).join('\
 for(const path of fs.readdirSync('dist',{recursive:true}).filter(x=>x.endsWith('index.html')&&!x.startsWith('demos'))){
  const dom={body:{},querySelector(k){return this[k]??={value:''}}},pathname='/'+path.replaceAll('\\','/').replace('index.html','')
  vm.runInNewContext(src,{location:{pathname},document:dom})
+ if(/^\/projects\/[^/]+\/$/.test(pathname)){
+  assert(dom.body.innerHTML.includes('Project overview'),pathname)
+  assert.equal((dom.body.innerHTML.match(/<li>/g)||[]).length,3,pathname)
+  if(dom.body.innerHTML.includes('screenpair'))assert.equal((dom.body.innerHTML.match(/src="\/screens\//g)||[]).length,2)
+ }
  assert(/<h1(?: |>)/.test(dom.body.innerHTML))
  for(let [,href] of dom.body.innerHTML.matchAll(/(?:href|src)="(\/[^"]*)"/g))assert(fs.existsSync('dist'+href.split('?')[0]),href)
  if(pathname=='/certificates/')assert.equal((dom.body.innerHTML.match(/class="thumb"/g)||[]).length,28)
