@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Data Visualization</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; margin:20px; }
+canvas { max-width:400px; margin:20px; }
+</style>
+</head>
+<body>
+
+<h2>25. Bar Chart (Departments)</h2>
+<canvas id="barChart"></canvas>
+
+<h2>26. Pie Chart (Attendance)</h2>
+<canvas id="pieChart"></canvas>
+
+<h2>27. Weather Dashboard</h2>
+<canvas id="lineChart"></canvas>
+
+<h2>28. Student Performance</h2>
+<canvas id="multiChart"></canvas>
+
+<script>
+
+// 25. Bar Chart
+new Chart(barChart, {
+  type: 'bar',
+  data: {
+    labels: ['IT','CS','EXTC'],
+    datasets: [{ label:'Students', data:[50,40,30], backgroundColor:['red','blue','green'] }]
+  }
+});
+
+// 26. Pie Chart
+new Chart(pieChart, {
+  type: 'pie',
+  data: {
+    labels: ['Present','Absent','Leave'],
+    datasets: [{ data:[70,20,10], backgroundColor:['green','red','orange'] }]
+  }
+});
+
+// 27. Weather Dashboard (Line Chart)
+new Chart(lineChart, {
+  type: 'line',
+  data: {
+    labels: ['Mon','Tue','Wed','Thu','Fri'],
+    datasets: [{ label:'Temp', data:[30,32,31,29,28], borderColor:'blue' }]
+  }
+});
+
+// 28. Student Performance (Mixed Data)
+new Chart(multiChart, {
+  type: 'bar',
+  data: {
+    labels: ['Marks','Attendance','Progress'],
+    datasets: [{
+      label:'Student',
+      data:[80,90,75],
+      backgroundColor:['purple','green','orange']
+    }]
+  }
+});
+
+</script>
+
+<aside style="display:block;position:fixed;right:10px;bottom:10px;z-index:100000;background:#161424;color:white;padding:10px 16px;border-radius:12px;font:14px system-ui"><a style="color:white" href="/projects/web-development-mock-practice/">Back to project</a></aside></body>
+</html>

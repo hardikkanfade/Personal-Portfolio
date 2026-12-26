@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+<style>#logout-btn,#login-btn,a[href="login.html"]{display:none!important}</style></head>
+<body class="with-fixed-nav">
+
+  <!-- ================= NAVBAR ================= -->
+  <nav class="navbar navbar-dark ecommerce-nav px-4 py-3">
+    <a href="index.html" class="navbar-brand text-white fw-bold text-decoration-none">
+      E-commerce store
+    </a>
+
+    <div class="d-flex align-items-center gap-3 nav-actions">
+      <a href="index.html" class="btn btn-outline-light btn-sm">Continue Shopping</a>
+
+      <a href="cart.html" class="btn btn-outline-info btn-sm position-relative">
+        Cart
+        <span
+          id="nav-cart-count"
+          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+          style="display:none;">
+          0
+        </span>
+      </a>
+
+      <a href="login.html" id="login-btn" class="btn btn-outline-light btn-sm">Login</a>
+      <button
+        id="logout-btn"
+        class="btn btn-outline-warning btn-sm"
+        onclick="logout()"
+        style="display:none;">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= CART ================= -->
+  <main class="container my-5">
+    <div class="cart-page">
+      <div class="cart-box cart-box--wide mb-0 fade-in-up">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <h3 class="mb-0">Your Cart</h3>
+            <p class="text-muted mb-0">Review items and checkout.</p>
+          </div>
+          <div class="text-end">
+            <div class="small text-muted">Total items</div>
+            <div class="fs-5 fw-semibold" id="total-items">0</div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div id="cart-items" class="cart-items-list">
+          <p class="empty-cart">No items added</p>
+        </div>
+
+        <div class="cart-summary mt-3">
+          <div>
+            <span>Total:</span>
+            <strong>₹<span id="total-price">0</span></strong>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <button class="btn btn-success flex-grow-1" onclick="handleBuyNow()">Simulate checkout</button>
+          <button class="btn btn-outline-danger flex-grow-1" onclick="clearCart()">Clear Cart</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  
+  <script src="script.js"></script>
+
+  
+<a style="position:fixed;bottom:10px;right:14px;background:#222;color:white;padding:10px;z-index:10000" href="/projects/assignment-3/">Back to project</a></body>
+</html>
+

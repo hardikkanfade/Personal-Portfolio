@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BuyBuddy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+<style>#logout-btn,#login-btn,a[href="login.html"]{display:none!important}</style></head>
+<body class="with-fixed-nav">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-lg navbar-dark ecommerce-nav px-4 py-3">
+
+  <span class="navbar-brand text-white fw-bold ecommerce-brand">
+    BuyBuddy
+  </span>
+
+  <div class="ecommerce-search d-none d-md-flex">
+    <div class="input-group align-items-center">
+      <span class="input-group-text bg-transparent border-0 pe-1">
+        <span class="text-white-50">Search:</span>
+      </span>
+      <input
+        type="text"
+        id="searchInput"
+        class="form-control ecommerce-search-input"
+        placeholder="Search products, categories..."
+        onkeyup="searchProducts()"
+      />
+      <select
+        id="categoryFilter"
+        class="form-select category-filter ms-2"
+        onchange="filterByCategory()"
+      >
+        <option value="all">All categories</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3 nav-actions">
+    <a href="cart.html" class="btn btn-outline-info btn-sm position-relative">
+      Cart
+      <span
+        id="nav-cart-count"
+        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+        style="display:none;">
+      </span>
+    </a>
+
+    <a href="login.html" id="login-btn" class="btn btn-outline-light btn-sm">
+      Login
+    </a>
+
+    <button
+      id="logout-btn"
+      class="btn btn-outline-warning btn-sm"
+      onclick="logout()"
+      style="display:none;">
+      Logout
+    </button>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="container my-4 fade-in-up">
+  <div class="hero-card">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <div class="hero-badge">New Season • Best Deals</div>
+        <h1 class="hero-title mt-3 mb-2">Shop smarter, faster, and safer.</h1>
+        <p class="hero-subtitle mb-4">
+          Discover trending products across categories. Add to cart, checkout in seconds, and enjoy a smooth shopping experience.
+        </p>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="#products" class="btn btn-primary btn-lg hero-cta">Start shopping</a>
+          <a href="cart.html" class="btn btn-outline-light btn-lg hero-cta-secondary">View cart</a>
+        </div>
+
+        <div class="hero-highlights mt-4">
+          <div class="highlight">
+            <div class="highlight-title">Fast checkout</div>
+            <div class="highlight-sub">Simple, clean flow</div>
+          </div>
+          <div class="highlight">
+            <div class="highlight-title">Secure login</div>
+            <div class="highlight-sub">Local demo auth</div>
+          </div>
+          <div class="highlight">
+            <div class="highlight-title">Smart search</div>
+            <div class="highlight-sub">Find products quickly</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-panel">
+          <div class="hero-panel-title">Today’s picks</div>
+          <div class="hero-panel-sub">Popular choices across categories</div>
+          <div class="hero-panel-grid mt-3">
+            <div class="hero-chip">Electronics</div>
+            <div class="hero-chip">Fashion</div>
+            <div class="hero-chip">Home</div>
+            <div class="hero-chip">Kids</div>
+          </div>
+          <div class="hero-panel-note mt-3">
+            Tip: use the search bar to filter by name or category.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PRODUCTS ================= -->
+<section class="container my-5 fade-in-up-delayed" id="products">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h2 class="page-section-title mb-1">Products</h2>
+      <p class="text-muted mb-0">Browse categories and add items to your cart.</p>
+    </div>
+    <div class="d-md-none w-100 mt-2">
+      <input
+        type="text"
+        id="searchInputMobile"
+        class="form-control"
+        placeholder="Search products..."
+        onkeyup="searchProducts()"
+      />
+    </div>
+  </div>
+
+  <div id="categories-container"></div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer mt-5">
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="footer-brand">E-commerce store</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="cart.html">Cart</a>
+        <a href="cart.html">Checkout</a>
+        <a href="login.html">Login</a>
+      </div>
+    </div>
+    <div class="footer-bottom mt-3">
+      Built for FSWD Lab Assignment • Demo project
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SCRIPTS ================= -->
+
+<script src="script.js"></script>
+
+
+
+<a style="position:fixed;bottom:10px;right:14px;background:#222;color:white;padding:10px;z-index:10000" href="/projects/assignment-3/">Back to project</a></body>
+</html>

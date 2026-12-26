@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tic-Tac-Toe with AI | Hardik Kanfade</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #240b36, #c31432);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .game-container {
+      text-align: center;
+      background-color: #1e1e2f;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 10px;
+      justify-content: center;
+      margin: 20px auto;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 2.5rem;
+      background-color: #333;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background-color 0.3s;
+    }
+
+    .cell:hover {
+      background-color: #444;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: #ff5722;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: #e64a19;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <h1>Tic-Tac-Toe</h1>
+    
+    <label>
+      <input type="checkbox" id="vsAI" />
+      Play vs AI
+    </label>
+
+    <div id="board" class="board"></div>
+    <p id="status">Player X's turn</p>
+    <button onclick="resetGame()">Restart</button>
+  </div>
+
+  <script>
+    const board = document.getElementById('board');
+    const statusText = document.getElementById('status');
+    const vsAI = document.getElementById('vsAI');
+    let currentPlayer = 'X';
+    let gameState = Array(9).fill("");
+    let gameActive = true;
+
+    function createBoard() {
+      board.innerHTML = '';
+      gameState.forEach((cell, index) => {
+        const cellDiv = document.createElement('div');
+        cellDiv.classList.add('cell');
+        cellDiv.setAttribute('data-index', index);
+        cellDiv.textContent = cell;
+        cellDiv.addEventListener('click', handleCellClick);
+        board.appendChild(cellDiv);
+      });
+    }
+
+    function handleCellClick(e) {
+      const index = e.target.getAttribute('data-index');
+      if (!gameState[index] && gameActive && currentPlayer === 'X') {
+        makeMove(index);
+        if (vsAI.checked && gameActive) {
+          setTimeout(aiMove, 500); // delay for realism
+        }
+      }
+    }
+
+    function makeMove(index) {
+      gameState[index] = currentPlayer;
+      updateBoard();
+      if (checkWinner()) {
+        statusText.textContent = `Player ${currentPlayer} wins!`;
+        gameActive = false;
+      } else if (!gameState.includes("")) {
+        statusText.textContent = "It's a draw!";
+        gameActive = false;
+      } else {
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusText.textContent = `Player ${currentPlayer}'s turn`;
+      }
+    }
+
+    function aiMove() {
+      let emptyIndices = gameState
+        .map((v, i) => v === "" ? i : null)
+        .filter(v => v !== null);
+      if (emptyIndices.length > 0) {
+        let randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        makeMove(randomIndex);
+      }
+    }
+
+    function updateBoard() {
+      document.querySelectorAll('.cell').forEach((cell, index) => {
+        cell.textContent = gameState[index];
+      });
+    }
+
+    function checkWinner() {
+      const winCombos = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return winCombos.some(combo =>
+        combo.every(index => gameState[index] === currentPlayer)
+      );
+    }
+
+    function resetGame() {
+      gameState = Array(9).fill("");
+      currentPlayer = 'X';
+      gameActive = true;
+      statusText.textContent = `Player ${currentPlayer}'s turn`;
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+<a style="display:block;position:fixed;bottom:8px;right:8px;background:#14121f;color:white;font:14px Arial;padding:10px 14px;border-radius:10px;z-index:5000;text-decoration:none" class="backProject" href="/projects/prodigy-web-development-task-03/">Back to project</a><style>@media print{.backProject{display:none!important}}</style></body>
+</html>
