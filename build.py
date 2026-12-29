@@ -13,8 +13,8 @@ for x in rows:
  if x['section']=='projects':x.update(projects[x['slug']])
 print(len(rows))
 P('dist/data.js').write_text('const entries='+json.dumps(rows),encoding='utf8')
-version=hashlib.sha256(b''.join(P('dist',f).read_bytes() for f in ['app.js','data.js','style.css'])).hexdigest()[:12]
+version=hashlib.sha256(b''.join(P('dist',f).read_bytes() for f in ['app.js','data.js','style.css','space.js'])).hexdigest()[:12]
 for route in ['','about','projects','certificates','research','contact']+[x['section']+'/'+x['slug'] for x in rows]:
  path=P('dist')/route
  path.mkdir(parents=True,exist_ok=True)
- (path/'index.html').write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hardik Kanfade</title><link rel="stylesheet" href="/style.css?v={version}"><body><script src="/data.js?v={version}"></script><script src="/app.js?v={version}"></script></body></html>')
+ (path/'index.html').write_text(f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hardik Kanfade</title><link rel="stylesheet" href="/style.css?v={version}"><body><script src="/data.js?v={version}"></script><script src="/app.js?v={version}"></script><script src="/space.js?v={version}"></script></body></html>')
