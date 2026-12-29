@@ -1,30 +1,3 @@
-if(!page){
- const orbit=document.querySelector('.explorer'),skills=['Python','JavaScript','TypeScript','React','TensorFlow','Docker','PostgreSQL','GitHub'];
- const deck=document.createElement('div');deck.className='deck';orbit.before(deck);orbit.hidden=true;
- deck.innerHTML=`<div class="plinth"><div class="vinyl" role="slider" tabindex="0" aria-label="Project record" aria-valuemin="1"><div class="pressing"><b>HK • 01</b></div></div><button class="arm" aria-label="Toggle tonearm"><i></i></button><strong>HK<span>.</span><small>STEREO</small></strong><button class="motor"></button><div class="readout"><select aria-label="Technology">${skills.map(s=>'<option>'+s+'</option>').join('')}</select><output></output><a></a></div><button class="back" aria-label="Previous project">◀</button><button class="skip" aria-label="Next project">▶</button></div><div class="guide">Drag the record to browse · Tap the title to open</div>`;
- const get=q=>deck.querySelector(q), record=get('.vinyl'),label=get('.pressing'),filter=get('select'),title=get('a'),motor=get('.motor');
- const mode=document.createElement('button');mode.className='flipView';mode.textContent='View portrait orbit';deck.append(mode);
- mode.onclick=()=>{deck.hidden=!deck.hidden;orbit.hidden=!deck.hidden;(deck.hidden?orbit:deck).append(mode);mode.textContent=deck.hidden?'View record player':'View portrait orbit';mode.focus({preventScroll:true})};
- let index=0,angle=0,drag,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
- function render(delta=0){
-  const items=entries.filter(x=>x.section==='projects'&&x.stack?.toLowerCase().includes(filter.value.toLowerCase()));
-  index=(index+delta+items.length)%items.length;
-  const item=items[index];title.textContent=item.title+' ↗';title.href=link(item);title.title=item.title;
-  get('output').textContent=(index+1)+' / '+items.length;
-  record.setAttribute('aria-valuemax',items.length);record.setAttribute('aria-valuenow',index+1);record.setAttribute('aria-valuetext',item.title);
-  get('.pressing b').textContent='HK • '+String(index+1).padStart(2,'0');
-  deck.style.setProperty('--h',String((260+filter.selectedIndex*47+index*19)%360));
-  deck.style.setProperty('--arm',21+index/items.length*22+'deg');
- }
- function power(){deck.classList.toggle('running',playing);motor.textContent=playing?'Ⅱ':'▶';motor.setAttribute('aria-label',playing?'Pause record':'Spin record')}
- motor.onclick=get('.arm').onclick=()=>{playing=!playing;power()};
- filter.onchange=()=>{index=0;render()};get('.back').onclick=()=>render(-1);get('.skip').onclick=()=>render(1);
- record.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)){e.preventDefault();if(e.key===' ')motor.click();else if(e.key==='Enter')title.click();else render(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)}};
- record.onpointerdown=e=>{record.setPointerCapture(e.pointerId);drag={x:e.clientX,a:angle,n:0};label.style.animationPlayState='paused'};
- record.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;angle=drag.a+dx;record.style.setProperty('--spin',angle+'deg');const n=Math.trunc(dx/(record.clientWidth*.19));if(n!==drag.n){render(n-drag.n);drag.n=n}};
- record.onlostpointercapture=()=>{drag=null;label.style.animationPlayState=''};
- power();render();
-}
 (()=>{
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(matchMedia('(pointer:fine)').matches){
@@ -88,11 +61,80 @@ function sync(){cancelAnimationFrame(frame);motion.textContent=paused?'▶':'Ⅱ
 function select(i){selected=(i+4)%4;const p=projects[selected];dest.textContent=p.title+' ↗';dest.href=link(p);dest.style.color=colors[selected];draw()}
 function step(direction){spin-=direction*tau/4;select(selected+direction)}
 function hit(e){const r=el.getBoundingClientRect();return points.findIndex(([x,y,z,k])=>Math.hypot((e.clientX-r.left-r.width/2)*630/r.width-x,(e.clientY-r.top-r.height/2)*630/r.width-y)<Math.max(46*k,38))}
-el.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,a:spin,b:pitch,i:hit(e)};el.setPointerCapture(e.pointerId)};
+el.onpointerdown=e=>{moved=false;drag={x:e.clientX,y:e.clientY,a:spin,b:pitch,i:hit(e)};el.setPointerCapture(e.pointerId)};
 el.onpointermove=e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;spin=drag.a+dx*.012;pitch=Math.max(.48,Math.min(.69,drag.b+dy*.004));if(Math.hypot(dx,dy)>5)drag.i=-1}else{hover=hit(e);el.style.cursor=hover<0?'grab':'pointer'}draw()};
 el.onpointerup=()=>{if(drag&&drag.i>=0)select(drag.i);drag=null;hover=-1;draw()};el.onpointercancel=el.onpointerleave=()=>{drag=null;hover=-1;draw()};
 document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);
 motion.onclick=()=>{paused=!paused;sync()};el.onkeydown=e=>{if(['ArrowRight','ArrowLeft','Enter',' '].includes(e.key)){e.preventDefault();if(e.key==='Enter')dest.click();else if(e.key===' ')motion.click();else step(e.key==='ArrowRight'?1:-1)}};
 new ResizeObserver(()=>{const d=Math.min(devicePixelRatio,2);el.width=Math.round(el.clientWidth*d);el.height=Math.round(el.clientHeight*d);draw()}).observe(el);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(el);reduced.onchange=()=>{paused=reduced.matches;sync()};select(0);sync();
+})();
+;(()=>{
+const home=!page, orbit=document.querySelector('.explorer'),stage=document.createElement('section');
+stage.className='showcase';
+if(home){orbit.before(stage);orbit.hidden=true}
+else{
+ const host=document.querySelector('article,main>.inner'),head=document.createElement('div'),copy=document.createElement('div');
+ head.className='artHead';host.prepend(head);head.append(copy,stage);
+ while(head.nextElementSibling){const n=head.nextElementSibling;copy.append(n);if(n.matches(item?'h1':'p'))break}
+}
+const seed=[...(slug||page)].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,17);
+const work=entries.filter(x=>x.section==='projects'&&x.visual);
+const slides=page==='projects'&&!item?work:home?[{title:'Hardik Kanfade',visual:'/hardik-hd.png'},...work.filter(x=>x.demo)]:item?[item]:selected;
+let moved=false,n=0,angle=home?-18:-21,tilt=-9,drag,paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const style=item?'hsl('+(seed%360)+' 70% 68%)':'#ad91ff';
+stage.style.setProperty('--accent',style);
+const device=home?'console':page==='about'?'badge':page==='contact'?'letter':page==='research'?'atom':page==='certificates'?(item?'frame':'medal'):!item?'stack':/Mobile/.test(item.category)?'phone':/AI|vision/.test(item.category)?'chip':/cloud|systems|APIs/.test(item.category)?'server':'monitor';
+const labels={console:'Portfolio console',badge:'Profile pass',letter:'Envelope',atom:'Research model',medal:'Award medal',frame:'Credential',stack:'Project stack',phone:'Mobile preview',chip:'AI processor',server:'Server rack',monitor:'Desktop preview'};
+stage.innerHTML=`<div class="scene" tabindex="0" role="group" aria-label="${labels[device]}. Drag or use arrow keys to rotate."><div class="floatArt"><div class="form3 ${device}"></div></div></div><div class="artControls"><button class="turn" aria-label="Rotate object">↻</button><button class="action"></button><button class="freeze"></button></div>`;
+const find=s=>stage.querySelector(s),obj=find('.form3'),action=find('.action'),scene=find('.scene');
+const box=(w,h,d,x,y,z,face='',color='var(--accent)',rx=0,ry=0)=>`<div class="solid" style="width:${w}em;height:${h}em;transform:translate3d(${x-w/2}em,${y-h/2}em,${z}em) rotateX(${rx}deg) rotateY(${ry}deg);--paint:${color}">${[[w,h,0,0,d/2],[w,h,0,180,d/2],[d,h,0,90,w/2],[d,h,0,-90,w/2],[w,d,90,0,h/2],[w,d,-90,0,h/2]].map(([a,b,r,t,v],i)=>`<div class="facet" style="width:${a}em;height:${b}em;transform:translate(-50%,-50%) rotateX(${r}deg) rotateY(${t}deg) translateZ(${v}em)">${i?'':face}</div>`).join('')}</div>`;
+const repeat=(len,fn)=>Array.from({length:len},(_,i)=>fn(i)).join('');
+const image=src=>`<img draggable="false" src="${src}" alt="">`,ink='#201c37',white='#eeeaff',gold='#ffbf51';
+function draw(){
+ const x=slides[n],src=x?.visual,preview=src?image(src):'',tag=(text)=>`<b>${text}</b>`;
+ let a='';
+ switch(device){
+ case 'console':
+ a=box(52,64,9,0,0,0,'','#c9b6ff')+box(46,36,2,0,-10,5,`<div class="glass">${preview}<strong>${n?'PROJECT '+String(n).padStart(2,'0'):'HK · PORTFOLIO'}</strong></div>`,ink)+box(15,5,3,-13,19,6,'',ink)+box(5,15,3,-13,19,6.1,'',ink)+box(7,7,3,10,21,6,tag('B'),'#7e4af3')+box(7,7,3,19,16,6,tag('A'),'#ff795d')+repeat(5,i=>box(1,4,.5,9+i*2,28,4.7,'',ink));break;
+ case 'badge':a=box(39,52,3,0,4,0,image('/hardik-hd.png')+tag('HARDIK · PCCOE'),white)+box(10,8,4,0,-22,0,'',ink)+box(6,16,1,0,-31,0);break;
+ case 'letter':a=box(59,35,4,0,7,0,'<div class="flap"></div>')+box(46,30,1,0,-7,0,tag('@ HARDIK'),white);break;
+ case 'atom':a=repeat(3+seed%3,i=>`<div class="ellipse3" style="transform:rotateZ(${i*180/(3+seed%3)}deg) rotateX(67deg)"><div style="animation-delay:-${i*.65}s"></div></div>`)+box(12,12,12,0,0,0,tag(item?String(selected.indexOf(item)+1):'AI'),style,24,35);break;
+ case 'medal':a=box(27,31,3,0,-14,0,'','#8258ee')+repeat(9,i=>`<div class="coin" style="transform:translateZ(${i*.7}em)">★</div>`);break;
+ case 'frame':a=box(57,41,4,0,0,0,proof(item)?image(photo(item,true)):tag(item.category),gold)+box(10,11,2,20,18,3,tag('★'));break;
+ case 'stack':a=repeat(3,i=>box(52,32,3,0,(i-1)*10,(i-1)*12,image(work[(n+2-i)%work.length].visual),[ink,style,white][i],0));break;
+ case 'phone':a=box(30,57,5,0,0,0,preview,ink)+box(9,1,1,0,25,3,'',white);break;
+ case 'chip':a=repeat(9,i=>[-1,1].map(k=>box(57,1.6,2,0,k*(i*2.3+2),0,'',gold)+box(1.6,57,2,k*(i*2.3+2),0,0,'',gold)).join(''))+box(46,46,7,0,0,0,preview,ink);break;
+ case 'server':a=repeat(3,i=>box(49,12,26,0,(i-1)*15,0,i===1?tag('●  '+item.category):tag('▥ ▥ ▥ ▥    ●'),i===1?style:ink));break;
+ default:a=box(58,36,5,0,-6,0,preview,ink)+box(6,15,5,0,17,0)+box(31,3,16,0,25,0);
+ }
+ obj.innerHTML=a;
+ const back=obj.querySelector(device==='chip'?'.solid:last-child .facet:nth-child(2)':'.facet:nth-child(2)');
+ if(back){const mark=document.createElement('b');mark.textContent=item?.stack?.split(',').slice(0,5).join(' / ')||item?.category|| (device==='badge'?'Computer Engineering · Pune':labels[device]);mark.style.cssText='font-size:2.6em;padding:1em;color:white;background:#18142d;overflow-wrap:anywhere;max-width:100%';back.append(mark)}
+ if(device==='server'&&item.stack)obj.querySelectorAll('.solid').forEach((s,i)=>{s.querySelector('.facet b').textContent='● '+(item.stack.split(',')[i]||'HK').trim()});
+ if(home)obj.querySelectorAll('.solid').forEach((part,i)=>{if(i>=2&&i<=5)part.onclick=()=>{if(!moved)advance(i===4||i===2?-1:1)}});
+
+}
+const browse=home||!item&&selected.length;
+function update(){
+ draw();action.textContent=browse?'Next '+(home||page==='projects'?'project':page==='research'?'paper':'certificate'):device==='letter'?'Open mail app':'Flip over';
+ if(browse){
+ let a=find('.track');if(!a){a=document.createElement('a');a.className='track';stage.append(a)}
+ const x=slides[n];a.href=home&&!n?'/about/':link(x);a.textContent=x.title+' ↗';
+ }
+}
+function orient(){obj.style.transform=`rotateX(${tilt}deg) rotateY(${angle}deg)`}
+function rotate(d){angle+=d;orient()}
+function advance(d){n=(n+d+slides.length)%slides.length;update();rotate(d*360)}
+action.onclick=()=>browse?advance(1):device==='letter'?location.href='mailto:'+email:rotate(180);
+find('.turn').onclick=()=>rotate(60);
+function freeze(){stage.classList.toggle('quiet',paused);find('.freeze').textContent=paused?'Play':'Pause'}
+find('.freeze').onclick=()=>{paused=!paused;freeze()};
+scene.onpointerdown=e=>{moved=false;drag={x:e.clientX,y:e.clientY,a:angle,b:tilt};e.target.setPointerCapture(e.pointerId);obj.style.transition='none'};
+scene.onpointermove=e=>{if(drag){if(Math.abs(e.clientX-drag.x)>5)moved=true;angle=drag.a+(e.clientX-drag.x)*.85;tilt=Math.max(-65,Math.min(65,drag.b-(e.clientY-drag.y)*.4));orient()}};
+scene.onlostpointercapture=()=>{drag=null;obj.style.transition=''};
+scene.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();rotate(e.key==='ArrowRight'?20:-20)}};
+if(home){const tip=document.createElement('div');tip.className='hint';tip.textContent='A / B to browse · Drag to rotate';stage.append(tip)}
+ if(home){const mode=document.createElement('button');mode.className='flipView';mode.textContent='Portrait orbit';stage.append(mode);mode.onclick=()=>{stage.hidden=!stage.hidden;orbit.hidden=!stage.hidden;(stage.hidden?orbit:stage).append(mode);mode.textContent=stage.hidden?'Portfolio console':'Portrait orbit';mode.focus({preventScroll:true})}}
+orient();update();freeze();
 })();
