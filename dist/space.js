@@ -1,3 +1,40 @@
+if(!page){
+ const orbit=document.querySelector('.explorer'),skills=['Python','JavaScript','TypeScript','React','TensorFlow','Docker','PostgreSQL','GitHub'];
+ const deck=document.createElement('div');deck.className='deck';orbit.before(deck);orbit.hidden=true;
+ deck.innerHTML=`<div class="machine"><div class="housing"><div class="panel"><img src="/hardik-hd.png" alt="Hardik Kanfade"><div class="lcd" aria-live="polite"><b></b><a></a></div><button class="dial" aria-label="Next technology" title="Turn to change technology"></button></div><div class="switches">${skills.map((s,i)=>`<button aria-label="${s}" data-key="${i+1}"><span><i>${i+1}</i><img alt="" src="/${s.toLowerCase()}.svg">${s}</span></button>`).join('')}<button data-key="ArrowLeft" aria-label="Previous matching project"><span>←</span></button><button data-key="ArrowRight" aria-label="Next matching project"><span>→</span></button><button data-key="Enter"><span>Open project ↵</span></button></div></div></div><div class="manual">Press 1–8 to pick a skill · ← → to browse</div>`;
+ const mode=document.createElement('div');mode.className='modes';mode.innerHTML='<button aria-pressed="true">Keyboard</button><button aria-pressed="false">Portrait orbit</button>';deck.append(mode);
+ const housing=deck.querySelector('.housing'),dial=deck.querySelector('.dial'),keys=[...deck.querySelectorAll('[data-key]')],screen=deck.querySelector('.lcd a');
+ let skill=0,index=0,turn=0,origin;
+ let audio;
+ const sound=document.createElement('button');sound.textContent='Sound off';sound.setAttribute('aria-pressed','false');deck.querySelector('.manual').append(sound);
+ function clickSound(){
+  if(!audio||sound.getAttribute('aria-pressed')!=='true')return;
+  for(const delay of [0,.065]){
+   const start=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(delay?920:610,start);o.frequency.exponentialRampToValueAtTime(110,start+.03);g.gain.setValueAtTime(.14,start);g.gain.exponentialRampToValueAtTime(.0001,start+.045);o.connect(g).connect(audio.destination);o.start(start);o.stop(start+.05);
+  }
+ }
+ sound.onclick=()=>{audio??=new AudioContext();audio.resume();const on=sound.getAttribute('aria-pressed')!=='true';sound.setAttribute('aria-pressed',String(on));sound.textContent=on?'Sound on':'Sound off';clickSound()};
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)keys.forEach((k,i)=>k.firstElementChild.animate([{transform:'translateZ(70px)',opacity:0},{transform:'translateZ(8px)',opacity:1,offset:.75},{transform:'translateZ(14px)'}],{duration:510,delay:i*45,fill:'backwards'}));
+ function display(){
+  const list=entries.filter(x=>x.section==='projects'&&x.stack?.toLowerCase().includes(skills[skill].toLowerCase()));index=(index+list.length)%list.length;
+  deck.querySelector('.lcd b').textContent=`${skills[skill]}  /  ${index+1} of ${list.length}`;
+  screen.textContent=list[index].title;screen.href=link(list[index]);screen.title=screen.textContent;
+  keys.slice(0,8).forEach((key,i)=>key.setAttribute('aria-pressed',i===skill));dial.style.transform=`rotate(${turn*45}deg)`;
+ }
+ function choose(delta){turn+=delta;skill=(skill+delta+8)%8;index=0;display()}
+ keys.forEach((key,i)=>key.onclick=()=>{clickSound();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)key.firstElementChild.animate([{transform:'translateZ(14px)'},{transform:'translateZ(2px)',offset:.35},{transform:'translateZ(14px)'}],190);
+  if(i<8)choose(i-skill);else if(i===10)screen.click();else{index+=i===8?-1:1;display()}
+ });
+ dial.onpointerdown=e=>{origin={p:e.clientX-e.clientY,moved:false};dial.setPointerCapture(e.pointerId)};
+ dial.onpointermove=e=>{if(!origin||origin.done)return;const d=e.clientX-e.clientY-origin.p;if(Math.abs(d)>20){choose(Math.sign(d));origin.p=e.clientX-e.clientY;origin.moved=true}};
+ dial.onclick=e=>{if(!e.detail||!origin?.moved)choose(1);origin=null};dial.onpointercancel=()=>origin=null;dial.onpointerup=()=>{if(origin)origin.done=true};
+ const machine=deck.firstElementChild;
+ machine.onpointermove=e=>{if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches||origin&&!origin.done)return;const r=machine.getBoundingClientRect();housing.style.transform=`rotateX(${23-14*((e.clientY-r.top)/r.height-.5)}deg) rotateY(${16*((e.clientX-r.left)/r.width-.5)}deg) rotateZ(-7deg)`};machine.onpointerleave=()=>housing.style.transform='';
+ [...mode.children].forEach((btn,i)=>btn.onclick=()=>{deck.hidden=!!i;orbit.hidden=!i;(i?orbit:deck).append(mode);[...mode.children].forEach(b=>b.setAttribute('aria-pressed',b===btn));btn.focus({preventScroll:true})});
+ document.addEventListener('keydown',e=>{if(deck.hidden||e.metaKey||e.ctrlKey||e.altKey||e.repeat||!machine.getBoundingClientRect().height||machine.getBoundingClientRect().bottom<0||e.key==='Enter'&&e.target.closest('a,button'))return;const b=keys.find(k=>k.dataset.key===e.key);if(b){e.preventDefault();b.click();if(e.key!=='Enter')screen.focus({preventScroll:true})}});display();
+}
+
 (()=>{
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(matchMedia('(pointer:fine)').matches){
